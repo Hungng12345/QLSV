@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Giảng Viên</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);display:flex;min-height:100vh}
+        .sidebar{width:280px;background:#f8f9fa;box-shadow:2px 0 10px rgba(0,0,0,.1);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;padding-top:90px;z-index:1000;transition:transform .3s ease}
+        @media (max-width:992px){.sidebar{transform:translateX(-280px)}.sidebar.show{transform:translateX(0)}}
+        .sidebar-header{padding:15px 20px 10px;color:#999;font-size:11px;font-weight:600;letter-spacing:.5px;border-bottom:1px solid #e1e8ed;position:absolute;top:0;width:100%;background:#f8f9fa}
+        .menu-item{display:flex;align-items:center;gap:12px;padding:12px 20px;color:#666;cursor:pointer;transition:all .3s ease;font-size:14px}
+        .menu-item:hover{background:#e8e8e8}
+        .menu-item.active{background:#fff;color:#2196F3;border-left:3px solid #2196F3;padding-left:17px}
+        .menu-item .icon{font-size:20px;width:24px;text-align:center}
+        .menu-item .arrow{margin-left:auto;font-size:12px;color:#999}
+        .main-content-wrapper{margin-left:280px;flex:1;display:flex;flex-direction:column;width:calc(100% - 280px);transition:margin-left .3s ease}
+        @media (max-width:992px){.main-content-wrapper{margin-left:0;width:100%}}
+        .header{background:#fff;padding:10px 40px;box-shadow:0 2px 10px rgba(0,0,0,.1);display:flex;justify-content:space-between;align-items:center;width:100%;position:sticky;top:0;z-index:999}
+        .logo h1{font-size:20px;color:#2c3e50}
+        .user-info{display:flex;align-items:center;gap:15px}
+        .user-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
+        .user-name{font-weight:600;color:#2c3e50}
+        .logout-btn{padding:8px 15px;background:#e74c3c;border:none;color:#fff;border-radius:8px;cursor:pointer;font-weight:600;transition:all .3s ease}
+        .logout-btn:hover{background:#c0392b}
+        .menu-toggle{display:none;background:none;border:none;font-size:24px;color:#2c3e50;cursor:pointer;padding:5px;margin-right:15px}
+        .container{max-width:1400px;margin:0 auto;padding:30px 20px;flex-grow:1}
+        .welcome-section,.content-box{background:#fff;padding:30px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.1);margin-bottom:30px;overflow-x:hidden}
+        .content-section{display:none}
+        .content-section.active{display:block}
+        h2{font-size:24px;color:#2c3e50;margin-bottom:15px}
+        h3{font-size:20px;color:#2c3e50;margin-bottom:15px}
+        p{color:#7f8c8d;font-size:15px;margin-bottom:20px}
+        table{width:100%;min-width:600px;border-collapse:collapse;border:1px solid #e1e8ed;border-radius:12px;overflow:hidden}
+        thead th{padding:15px;text-align:left;background:#ecf0f1;color:#2c3e50;font-weight:700;font-size:14px;border-bottom:2px solid #e1e8ed}
+        td{padding:15px;border-bottom:1px solid #e1e8ed;color:#2c3e50;word-wrap:break-word}
+        tbody tr:last-child td{border-bottom:none}
+        tbody tr:hover{background:#fcfcfc}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:30px}
+        .stat-card{background:#fff;padding:25px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,.1);text-align:center}
+        .stat-number{font-size:36px;font-weight:700;color:#667eea;margin-bottom:10px}
+        .stat-label{color:#7f8c8d;font-size:14px}
+        .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:25px;margin-top:10px}
+        .info-item{background:#fefefe;padding:20px;border-radius:12px;border:1px solid #e1e8ed;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+        .info-label{font-size:14px;color:#7f8c8d;margin-bottom:8px;font-weight:500}
+        .info-value{font-size:18px;color:#2c3e50;font-weight:700}
+        .edit-input{width:100%;padding:6px;border:1px solid #bdc3c7;border-radius:4px;font-size:16px;font-weight:500;margin-top:5px;display:none}
+        .editing .info-value{display:none}
+        .editing .edit-input{display:block}
+        .badge-success{background:#d4edda;color:#155724;padding:5px 10px;border-radius:10px;font-size:12px;font-weight:600}
+        .badge-danger{background:#f8d7da;color:#721c24;padding:5px 10px;border-radius:10px;font-size:12px;font-weight:600}
+        .btn-primary{padding:10px 20px;background:linear-gradient(135deg,#27ae60 0%,#2ecc71 100%);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s ease}
+        .btn-primary:hover{box-shadow:0 4px 15px rgba(46,204,113,.4);transform:translateY(-1px)}
+        @media (max-width:992px){.header{padding:10px 20px}.sidebar{z-index:1001}.menu-toggle{display:block}.logo h1{font-size:18px}.user-info{gap:10px}.logout-btn{padding:6px 10px;font-size:12px}}
+        @media (max-width:600px){.header{justify-content:flex-start}.user-info{display:none}.welcome-section,.content-box{padding:20px 15px}.container{padding:15px 10px}.stats-grid{grid-template-columns:1fr}.info-grid{grid-template-columns:1fr}.content-box{overflow-x:auto}.content-box>table{min-width:600px}}
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header"><h3>TÀI KHOẢN GIẢNG VIÊN</h3></div>
+        <div class="menu-item active" data-target="dashboard" onclick="showSection(this)"><span class="icon">🏠</span><span>Trang chủ</span></div>
+        <div class="menu-item" data-target="thong-tin-ca-nhan" onclick="showSection(this)"><span class="icon">👤</span><span>Thông tin cá nhân</span><span class="arrow">▶</span></div>
+        <div class="menu-item" data-target="lich-day" onclick="showSection(this)"><span class="icon">📅</span><span>Lịch dạy</span><span class="arrow">▶</span></div>
+        <div class="menu-item" data-target="nhap-diem-thanh-phan" onclick="showSection(this)"><span class="icon">💯</span><span>Nhập điểm thành phần</span><span class="arrow">▶</span></div>
+        <div class="menu-item" data-target="diem-danh" onclick="showSection(this)"><span class="icon">✅</span><span>Điểm danh</span><span class="arrow">▶</span></div>
+        <div class="menu-item" data-target="danh-sach-lop-duoc-phan-cong" onclick="showSection(this)"><span class="icon">📋</span><span>DS Lớp được phân công</span><span class="arrow">▶</span></div>
+        <div class="menu-item" data-target="danh-gia-thi-dua" onclick="showSection(this)"><span class="icon">⭐</span><span>Đánh giá thi đua</span><span class="arrow">▶</span></div>
+        <div class="menu-item" data-target="luong-thuong" onclick="showSection(this)"><span class="icon">💵</span><span>Lương thưởng</span><span class="arrow">▶</span></div>
+    </div>
+
+    <div class="main-content-wrapper" id="main-content-wrapper">
+        <div class="header">
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+            <div class="logo"><h1>Hệ thống Quản lý Giảng viên</h1></div>
+            <div class="user-info">
+                <div>
+                    <div class="user-name" id="headerName">GV. Nguyễn Văn A</div>
+                    <div style="font-size:12px;color:#7f8c8d" id="headerCode">MGV: GV1001</div>
+                </div>
+                <div class="user-avatar" id="headerAvatar">NVA</div>
+                <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- DASHBOARD -->
+            <div id="dashboard" class="content-section active">
+                <div class="welcome-section">
+                    <h2 id="welcomeName">Chào mừng, GV. Nguyễn Văn A</h2>
+                    <p id="welcomeSub">Chức vụ: Giảng viên chính | Khoa Công nghệ Thông tin</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-number" style="color:#2ecc71">6</div><div class="stat-label">Tổng số môn đang dạy</div></div>
+                    <div class="stat-card"><div class="stat-number" style="color:#3498db">189</div><div class="stat-label">Tổng số sinh viên phụ trách</div></div>
+                    <div class="stat-card"><div class="stat-number" style="color:#f39c12">6</div><div class="stat-label">Lịch dạy hôm nay</div></div>
+                </div>
+
+                <div class="content-box">
+                    <h3>Lịch Dạy Sắp Tới</h3>
+                    <div style="overflow-x:auto">
+                        <table>
+                            <thead><tr><th>Môn học</th><th>Lớp</th><th>Thời gian</th><th>Phòng học</th></tr></thead>
+                            <tbody>
+                                <tr><td>Lập trình Web nâng cao</td><td>1.K24.CNTT</td><td>Thứ 3 (10:00 - 12:00)</td><td>A401</td></tr>
+                                <tr><td>Cơ sở Dữ liệu</td><td>2.K23.CNTT</td><td>Thứ 4 (14:00 - 16:00)</td><td>Lab 205</td></tr>
+                                <tr><td>Thiết kế Giao diện Người dùng (UI/UX)</td><td>3.K24.TKĐH</td><td>Thứ 5 (08:00 - 10:00)</td><td>E301</td></tr>
+                                <tr><td>Công nghệ Phần mềm</td><td>4.K23.PM</td><td>Thứ 5 (16:00 - 18:00)</td><td>A203</td></tr>
+                                <tr><td>Giáo dục Thể chất</td><td>5.K25.CL</td><td>Thứ 6 (07:00 - 09:00)</td><td>Sân vận động B</td></tr>
+                                <tr><td>Phương pháp Nghiên cứu Khoa học</td><td>6.K22.NCKH</td><td>Thứ 6 (14:00 - 16:00)</td><td>Phòng Hội thảo</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- THÔNG TIN CÁ NHÂN -->
+            <div id="thong-tin-ca-nhan" class="content-section">
+                <div class="content-box">
+                    <h2>Thông tin cá nhân</h2>
+                    <p>Thông tin chi tiết về Giảng viên. Nhấn "Chỉnh sửa" để cập nhật.</p>
+                    <form id="personalInfoForm">
+                        <div class="info-grid">
+                            <div class="info-item"><div class="info-label">Họ và tên</div><div class="info-value" data-field="name">Nguyễn Văn A</div><input type="text" id="input-name" value="Nguyễn Văn A" class="edit-input"></div>
+                            <div class="info-item"><div class="info-label">Mã Giảng viên</div><div class="info-value" data-field="id">GV1001</div><input type="text" id="input-id" value="GV1001" class="edit-input" disabled></div>
+                            <div class="info-item"><div class="info-label">Khoa/Bộ môn</div><div class="info-value" data-field="dept">Công nghệ Thông tin</div><input type="text" id="input-dept" value="Công nghệ Thông tin" class="edit-input"></div>
+                            <div class="info-item"><div class="info-label">Chức danh</div><div class="info-value" data-field="title">Giảng viên chính</div><input type="text" id="input-title" value="Giảng viên chính" class="edit-input"></div>
+                            <div class="info-item"><div class="info-label">Trình độ</div><div class="info-value" data-field="degree">Tiến sĩ</div><input type="text" id="input-degree" value="Tiến sĩ" class="edit-input"></div>
+                            <div class="info-item"><div class="info-label">Email</div><div class="info-value" data-field="email">nguyenvana@edu.vn</div><input type="email" id="input-email" value="nguyenvana@edu.vn" class="edit-input"></div>
+                            <div class="info-item"><div class="info-label">Số điện thoại</div><div class="info-value" data-field="phone">0901 234 567</div><input type="tel" id="input-phone" value="0901 234 567" class="edit-input"></div>
+                        </div>
+                        <button type="button" id="edit-btn" class="btn-primary" style="margin-top:30px">Chỉnh sửa</button>
+                        <button type="submit" id="save-btn" class="btn-primary" style="margin-top:30px;background:#2ecc71;display:none">Lưu thay đổi</button>
+                        <button type="button" id="cancel-btn" class="btn-primary" style="margin-top:30px;background:#e74c3c;margin-left:10px;display:none">Hủy</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- LỊCH DẠY -->
+            <div id="lich-day" class="content-section">
+                <div class="content-box">
+                    <h2>Lịch dạy chi tiết (Tuần hiện tại)</h2>
+                    <p>Tổng hợp các tiết dạy trong tuần.</p>
+                    <div style="overflow-x:auto">
+                        <table>
+                            <thead><tr><th>Thời gian</th><th>Thứ Hai</th><th>Thứ Ba</th><th>Thứ Tư</th><th>Thứ Năm</th><th>Thứ Sáu</th><th>Thứ Bảy</th></tr></thead>
+                            <tbody>
+                                <tr><td style="font-weight:600">07:00 - 09:00</td><td></td><td>Lập trình Web NC (A401)</td><td></td><td></td><td>Cơ sở Dữ liệu (Lab 101)</td><td></td></tr>
+                                <tr><td style="font-weight:600">10:00 - 12:00</td><td></td><td></td><td></td><td>Mạng Máy tính (B203)</td><td></td><td></td></tr>
+                                <tr><td style="font-weight:600">14:00 - 16:00</td><td></td><td></td><td>Cơ sở Dữ liệu (Lab 205)</td><td></td><td></td><td></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- NHẬP ĐIỂM THÀNH PHẦN -->
+            <div id="nhap-diem-thanh-phan" class="content-section">
+                <div class="content-box">
+                    <h2>Nhập điểm thành phần</h2>
+                    <p>Chia theo từng lớp học phần, gồm 2 loại điểm: <b>Điểm chuyên cần</b> và <b>Điểm điều kiện</b>.</p>
+                    
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+                        <div>
+                            <div style="font-weight:600;margin-bottom:6px">Chọn lớp:</div>
+                            <select id="score-class" style="padding:8px;border-radius:6px"></select>
+                        </div>
+                        <div>
+                            <div style="font-weight:600;margin-bottom:6px">Loại điểm đang nhập:</div>
+                            <select id="score-type" style="padding:8px;border-radius:6px">
+                                <option value="cc">Điểm chuyên cần</option>
+                                <option value="dk">Điểm điều kiện</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary" id="score-load" style="background:#3498db;align-self:flex-end">Tải danh sách</button>
+                    </div>
+
+                    <div style="overflow-x:auto">
+                        <table id="score-table">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>MSV</th>
+                                    <th>Họ và tên</th>
+                                    <th>Điểm chuyên cần</th>
+                                    <th>Điểm điều kiện</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- dữ liệu tải bằng JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="btn-primary" id="score-save" style="margin-top:20px">Lưu điểm</button>
+                </div>
+            </div>
+            
+            <!-- ĐIỂM DANH -->
+            <div id="diem-danh" class="content-section">
+                <div class="content-box">
+                    <h2>Điểm danh theo lớp</h2>
+                    <p>Chỉ hiển thị các buổi học đã dạy.</p>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+                        <div>
+                            <div style="font-weight:600;margin-bottom:6px">Chọn lớp:</div>
+                            <select id="attendance-class" style="padding:8px;border-radius:6px"></select>
+                        </div>
+                        <div>
+                            <div style="font-weight:600;margin-bottom:6px">Chọn buổi đã dạy:</div>
+                            <select id="attendance-session" style="padding:8px;border-radius:6px"></select>
+                        </div>
+                        <button class="btn-primary" id="attendance-load" style="background:#3498db;align-self:flex-end">Tải danh sách</button>
+                    </div>
+                    <div style="overflow-x:auto">
+                        <table id="attendance-table">
+                            <thead><tr><th>STT</th><th>MSV</th><th>Họ và tên</th><th>Trạng thái</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button class="btn-primary" id="attendance-save" style="margin-top:20px">Lưu điểm danh</button>
+                </div>
+            </div>
+
+            <!-- DS LỚP ĐƯỢC PHÂN CÔNG -->
+            <div id="danh-sach-lop-duoc-phan-cong" class="content-section">
+                <div class="content-box">
+                    <h2>Danh sách các Lớp học phần được phân công</h2>
+                    <p>Tất cả lớp đều dưới 70 sinh viên.</p>
+                    <div style="overflow-x:auto">
+                        <table id="class-assign-table">
+                            <thead><tr><th>Mã HP</th><th>Tên Học phần</th><th>Lớp</th><th>Số lượng SV</th><th>Thời gian</th><th>Hành động</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- DS SINH VIÊN THEO LỚP -->
+            <div id="danh-sach-sinh-vien" class="content-section">
+                <div class="content-box">
+                    <h2 id="student-list-header">Danh sách Sinh viên</h2>
+                    <p>Danh sách chi tiết sinh viên của lớp học phần hiện tại. Tổng số: <span id="student-count">0</span> sinh viên.</p>
+                    <button class="btn-primary" onclick="showSection(document.querySelector('[data-target=&quot;danh-sach-lop-duoc-phan-cong&quot;]'))" style="background:#3498db;margin-bottom:20px"><span style="font-size:14px">← Quay lại DS Lớp</span></button>
+                    <div style="overflow-x:auto">
+                        <table id="student-table">
+                            <thead><tr><th>STT</th><th>MSV</th><th>Họ và tên</th><th>Ngày sinh</th><th>Email SV</th><th>Tình trạng</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ĐÁNH GIÁ THI ĐUA -->
+            <div id="danh-gia-thi-dua" class="content-section">
+                <div class="content-box">
+                    <h2>Kết quả Đánh giá Thi đua</h2>
+                    <p>Thông tin tổng quan kết quả thi đua.</p>
+                    <div class="info-grid">
+                        <div class="info-item"><div class="info-label">Năm học 2023-2024</div><div class="info-value"><span class="badge-success">Xuất sắc</span></div></div>
+                        <div class="info-item"><div class="info-label">Điểm trung bình ĐG</div><div class="info-value" style="color:#f39c12">9.2/10</div></div>
+                        <div class="info-item"><div class="info-label">Số giờ vượt chuẩn</div><div class="info-value" style="color:#2ecc71">50 giờ</div></div>
+                    </div>
+                    <button class="btn-primary" id="btn-criteria" style="margin-top:30px;background:#9b59b6">Xem chi tiết tiêu chí</button>
+
+                    <div id="criteria-detail" style="margin-top:20px;display:none">
+                        <h3>Chi tiết tiêu chí đánh giá thi đua</h3>
+                        <div style="overflow-x:auto">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tiêu chí</th>
+                                        <th>Mô tả</th>
+                                        <th>Điểm tối đa</th>
+                                        <th>Điểm đạt</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Giờ chuẩn giảng dạy</td><td>Hoàn thành đủ khối lượng giờ chuẩn theo quy định</td><td>3.0</td><td>3.0</td></tr>
+                                    <tr><td>Giờ vượt chuẩn</td><td>Dạy vượt số giờ chuẩn, hỗ trợ các lớp thiếu giảng viên</td><td>1.5</td><td>1.4</td></tr>
+                                    <tr><td>Nghiên cứu khoa học</td><td>Bài báo, đề tài, hướng dẫn sinh viên NCKH</td><td>2.0</td><td>1.8</td></tr>
+                                    <tr><td>Công tác quản lý, đoàn thể</td><td>Tham gia các ban, tiểu ban, cố vấn học tập, công tác đoàn thể</td><td>1.0</td><td>0.9</td></tr>
+                                    <tr><td>Ý thức kỷ luật</td><td>Chấp hành nội quy, quy chế, đúng giờ, không vi phạm kỷ luật</td><td>1.0</td><td>1.0</td></tr>
+                                    <tr><td>Đánh giá từ sinh viên</td><td>Điểm đánh giá giờ giảng, mức độ hài lòng của sinh viên</td><td>1.5</td><td>1.1</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p style="margin-top:10px;font-size:14px;color:#7f8c8d">
+                            Tổng điểm quy đổi: <b>9.2/10</b> &nbsp;|&nbsp; Xếp loại: <span class="badge-success">Xuất sắc</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LƯƠNG THƯỞNG -->
+            <div id="luong-thuong" class="content-section">
+                <div class="content-box">
+                    <h2>Thông tin Lương & Thưởng</h2>
+                    <p>Bảng tổng hợp chi tiết thu nhập hàng tháng và thưởng.</p>
+                    <div style="overflow-x:auto">
+                        <table>
+                            <thead><tr><th>Tháng</th><th>Lương cơ bản</th><th>Phụ cấp</th><th>Thưởng giờ vượt</th><th>Tổng thu nhập</th><th>Trạng thái</th></tr></thead>
+                            <tbody>
+                                <tr><td>10/2025</td><td>15,000,000</td><td>3,000,000</td><td>1,500,000</td><td style="font-weight:600;color:#2ecc71">19,500,000</td><td>Đã thanh toán</td></tr>
+                                <tr><td>11/2025</td><td>15,000,000</td><td>3,000,000</td><td>0</td><td style="font-weight:600;color:#f39c12">18,000,000</td><td>Chờ thanh toán</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="btn-primary" style="margin-top:30px;background:#f39c12">Tải Phiếu lương</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showSection(menuItem){
+            const targetId=menuItem.getAttribute('data-target');
+            document.querySelectorAll('.content-section').forEach(s=>s.classList.remove('active'));
+            const target=document.getElementById(targetId);if(target)target.classList.add('active');
+            document.querySelectorAll('.menu-item').forEach(i=>i.classList.remove('active'));
+            menuItem.classList.add('active');
+            if(window.innerWidth<=992)document.getElementById('sidebar').classList.remove('show');
+        }
+        function toggleSidebar(){document.getElementById('sidebar').classList.toggle('show')}
+        function logout(){console.log('Đăng xuất...')}
+
+        const FIRST_NAMES=["Nguyễn","Trần","Lê","Phạm","Hoàng","Huỳnh","Phan","Vũ","Võ","Đặng","Bùi","Đỗ","Hồ","Ngô","Dương","Lý"];
+        const MIDDLE_NAMES=["Văn","Thị","Hữu","Đức","Minh","Quang","Ngọc","Thanh","Anh","Gia","Xuân","Thu","Hải","Khánh","Trọng","Phương"];
+        const LAST_NAMES=["An","Bình","Chi","Dũng","Giang","Hà","Hưng","Huy","Hạnh","Khoa","Khôi","Linh","Long","Mai","Nam","Nhi","Phong","Quân","Quang","Sơn","Tài","Thảo","Trang","Trí","Trúc","Tú","Vy","Yến"];
+
+        function randomFullName(idx){
+            const fn=FIRST_NAMES[idx%FIRST_NAMES.length];
+            const mn=MIDDLE_NAMES[(idx*7)%MIDDLE_NAMES.length];
+            const ln=LAST_NAMES[(idx*13)%LAST_NAMES.length];
+            return `${fn} ${mn} ${ln}`;
+        }
+
+        function getMockStudentData(count,seed){
+            const data=[];
+            for(let i=1;i<=count;i++){
+                const baseIndex=i+seed*1000;
+                const status=i%8===0?'Tạm ngừng':'Đang học';
+                const day=String((i%28)+1).padStart(2,'0');
+                const month=String(((i-1)%12)+1).padStart(2,'0');
+                const year=`200${(i%4)+1}`;
+                data.push({
+                    stt:i,
+                    msv:`2023${String(i).padStart(4,'0')}`,
+                    name:randomFullName(baseIndex),
+                    dob:`${day}/${month}/${year}`,
+                    email:`sv${seed}_${i}@student.edu.vn`,
+                    status
+                });
+            }
+            return data;
+        }
+
+        const CLASSES=[
+            {code:"IT301",name:"Lập trình Web nâng cao",cls:"1.K24.CNTT",size:68,dayOfWeek:2,time:"10:00 - 12:00",room:"A401",seed:1},
+            {code:"IT302",name:"Cơ sở Dữ liệu",cls:"2.K23.CNTT",size:55,dayOfWeek:3,time:"14:00 - 16:00",room:"Lab 205",seed:2},
+            {code:"IT401",name:"Mạng Máy tính",cls:"1.K24.CNTT",size:42,dayOfWeek:4,time:"08:00 - 10:00",room:"B203",seed:3},
+            {code:"IT215",name:"Cấu trúc Dữ liệu",cls:"1.K25.CNTT",size:36,dayOfWeek:1,time:"07:00 - 09:00",room:"A203",seed:4},
+            {code:"IT350",name:"Hệ điều hành",cls:"2.K24.CNTT",size:62,dayOfWeek:5,time:"09:00 - 11:00",room:"E301",seed:5}
+        ];
+
+        function buildAssignedTable(){
+            const tbody=document.querySelector('#class-assign-table tbody');
+            tbody.innerHTML=CLASSES.map(c=>`<tr>
+                <td>${c.code}</td>
+                <td>${c.name}</td>
+                <td>${c.cls}</td>
+                <td>${c.size}</td>
+                <td>Thứ ${c.dayOfWeek} (${c.room})</td>
+                <td><button class="btn-primary" style="background:#3498db" onclick="viewStudentList('${c.code}')">Xem DS SV</button></td>
+            </tr>`).join('');
+        }
+
+        function viewStudentList(classCode){
+            const cls=CLASSES.find(c=>c.code===classCode);
+            if(!cls)return;
+            const fullClassName=`${cls.name} - ${cls.cls}`;
+            const studentData=getMockStudentData(cls.size,cls.seed);
+            const tbody=document.querySelector('#student-table tbody');
+            let html='';
+            studentData.forEach(s=>{
+                const badgeClass=s.status==='Đang học'?'badge-success':'badge-danger';
+                html+=`<tr>
+                        <td>${s.stt}</td>
+                        <td>${s.msv}</td>
+                        <td>${s.name}</td>
+                        <td>${s.dob}</td>
+                        <td>${s.email}</td>
+                        <td><span class="${badgeClass}">${s.status}</span></td>
+                    </tr>`;
+            });
+            tbody.innerHTML=html;
+            document.getElementById('student-list-header').textContent=`Danh sách Sinh viên (${fullClassName})`;
+            document.getElementById('student-count').textContent=studentData.length;
+            document.querySelectorAll('.content-section').forEach(s=>s.classList.remove('active'));
+            document.getElementById('danh-sach-sinh-vien').classList.add('active');
+            document.querySelectorAll('.menu-item').forEach(i=>i.classList.remove('active'));
+            const ds=document.querySelector('.menu-item[data-target="danh-sach-lop-duoc-phan-cong"]');
+            if(ds)ds.classList.add('active');
+            if(window.innerWidth<=992)document.getElementById('sidebar').classList.remove('show');
+        }
+
+        function getInitials(name){
+            if(!name)return"GV";
+            const parts=name.trim().split(/\s+/);
+            return parts.slice(-3).map(w=>w[0]).join('').toUpperCase();
+        }
+
+        function formatDate(d){
+            const dd=String(d.getDate()).padStart(2,'0');
+            const mm=String(d.getMonth()+1).padStart(2,'0');
+            const yy=d.getFullYear();
+            return`${dd}/${mm}/${yy}`;
+        }
+
+        function getPastSessionsByWeekday(weekday,count=8){
+            const today=new Date();
+            const sessions=[];
+            let d=new Date(today);
+            const currentWeekday=d.getDay()===0?7:d.getDay();
+            let diff=currentWeekday-weekday;
+            d.setDate(d.getDate()-(diff>=0?diff:7+diff));
+            if(d>=today){d.setDate(d.getDate()-7)}
+            for(let i=0;i<count;i++){
+                sessions.push(new Date(d));
+                d.setDate(d.getDate()-7);
+            }
+            return sessions.reverse().map((date,idx)=>({id:`S${idx+1}`,label:`Buổi ${idx+1} - ${formatDate(date)}`,date}));
+        }
+
+        function populateAttendanceSelectors(){
+            const selClass=document.getElementById('attendance-class');
+            selClass.innerHTML=CLASSES.map((c,i)=>`<option value="${i}">${c.code} - ${c.name} (${c.cls})</option>`).join('');
+            refreshSessionsForSelectedClass();
+        }
+
+        function refreshSessionsForSelectedClass(){
+            const selClass=document.getElementById('attendance-class');
+            const cls=CLASSES[Number(selClass.value)];
+            if(!cls)return;
+            const sessions=getPastSessionsByWeekday(cls.dayOfWeek,10);
+            const selSession=document.getElementById('attendance-session');
+            selSession.innerHTML=sessions.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
+        }
+
+        function loadAttendance(){
+            const selClass=document.getElementById('attendance-class');
+            const cls=CLASSES[Number(selClass.value)];
+            if(!cls)return;
+            const students=getMockStudentData(cls.size,cls.seed);
+            const tbody=document.querySelector('#attendance-table tbody');
+            tbody.innerHTML=students.map(s=>`<tr>
+                <td>${s.stt}</td>
+                <td>${s.msv}</td>
+                <td>${s.name}</td>
+                <td>
+                    <select data-msv="${s.msv}" class="att-select" style="padding:6px;border-radius:6px">
+                        <option value="present">Có mặt</option>
+                        <option value="absent">Vắng</option>
+                        <option value="late">Muộn</option>
+                        <option value="excused">Có phép</option>
+                    </select>
+                </td>
+            </tr>`).join('');
+        }
+
+        function saveAttendance(){
+            const selClass=document.getElementById('attendance-class');
+            const selSession=document.getElementById('attendance-session');
+            const cls=CLASSES[Number(selClass.value)];
+            if(!cls)return;
+            const sessionText=selSession.options[selSession.selectedIndex].textContent;
+            const rows=[...document.querySelectorAll('.att-select')].map(el=>({msv:el.getAttribute('data-msv'),status:el.value}));
+            console.log('Lưu điểm danh:',{class:`${cls.code}-${cls.cls}`,session:sessionText,records:rows.length});
+            alert('Đã lưu điểm danh cho '+sessionText+' ('+cls.code+' - '+cls.cls+').');
+        }
+
+        // ===== Nhập điểm thành phần (CC + ĐK) =====
+        function populateScoreClassOptions(){
+            const sel=document.getElementById('score-class');
+            if(!sel)return;
+            sel.innerHTML=CLASSES.map((c,i)=>`<option value="${i}">${c.code} - ${c.name} (${c.cls})</option>`).join('');
+        }
+
+        function loadScoreTable(){
+            const selClass=document.getElementById('score-class');
+            if(!selClass)return;
+            const idx=Number(selClass.value);
+            const cls=CLASSES[idx];
+            if(!cls)return;
+            const students=getMockStudentData(cls.size,cls.seed);
+            const tbody=document.querySelector('#score-table tbody');
+            let html='';
+            students.forEach(s=>{
+                html+=`<tr>
+                    <td>${s.stt}</td>
+                    <td>${s.msv}</td>
+                    <td>${s.name}</td>
+                    <td><input type="number" min="0" max="10" step="0.1" data-msv="${s.msv}" data-type="cc" style="width:70px;padding:5px;border-radius:4px"></td>
+                    <td><input type="number" min="0" max="10" step="0.1" data-msv="${s.msv}" data-type="dk" style="width:70px;padding:5px;border-radius:4px"></td>
+                    <td class="score-status">Chưa nhập</td>
+                </tr>`;
+            });
+            tbody.innerHTML=html;
+        }
+
+        function saveScores(){
+            const selClass=document.getElementById('score-class');
+            const selType=document.getElementById('score-type');
+            if(!selClass||!selType)return;
+            const idx=Number(selClass.value);
+            const cls=CLASSES[idx];
+            if(!cls)return;
+            const typeLabel=selType.value==="cc"?"Điểm chuyên cần":"Điểm điều kiện";
+
+            const rows=document.querySelectorAll('#score-table tbody tr');
+            const result=[];
+            rows.forEach(row=>{
+                const msv=row.children[1].textContent.trim();
+                const inputCC=row.querySelector('input[data-type="cc"]');
+                const inputDK=row.querySelector('input[data-type="dk"]');
+                const ccVal=inputCC.value;
+                const dkVal=inputDK.value;
+                const statusCell=row.querySelector('.score-status');
+                if(ccVal!==''||dkVal!==''){
+                    if(statusCell)statusCell.textContent='Đã nhập';
+                }else{
+                    if(statusCell)statusCell.textContent='Chưa nhập';
+                }
+                result.push({msv,cc:ccVal,dk:dkVal});
+            });
+            console.log('Lưu điểm thành phần:',{
+                class:`${cls.code} - ${cls.cls}`,
+                type:typeLabel,
+                data:result
+            });
+            alert('Đã lưu '+typeLabel+' cho lớp '+cls.code+' - '+cls.cls);
+        }
+
+        document.addEventListener('DOMContentLoaded',function(){
+            const form=document.getElementById('personalInfoForm');
+            const editBtn=document.getElementById('edit-btn');
+            const saveBtn=document.getElementById('save-btn');
+            const cancelBtn=document.getElementById('cancel-btn');
+            const contentBox=form.closest('.content-box');
+            const infoValues=contentBox.querySelectorAll('.info-value');
+            const infoInputs=contentBox.querySelectorAll('.edit-input');
+
+            function setEditMode(isEditing){
+                contentBox.classList.toggle('editing',isEditing);
+                editBtn.style.display=isEditing?'none':'inline-block';
+                saveBtn.style.display=isEditing?'inline-block':'none';
+                cancelBtn.style.display=isEditing?'inline-block':'none';
+                infoInputs.forEach(input=>{const isIDField=input.id==='input-id';input.disabled=!isEditing||isIDField;});
+            }
+
+            editBtn.addEventListener('click',()=>{infoValues.forEach(value=>{const inputId='input-'+value.dataset.field;const inputElement=document.getElementById(inputId);if(inputElement)inputElement.value=value.textContent.trim();});setEditMode(true);});
+            cancelBtn.addEventListener('click',()=>{setEditMode(false);});
+            form.addEventListener('submit',function(e){
+                e.preventDefault();
+                infoValues.forEach(value=>{const inputId='input-'+value.dataset.field;const inputElement=document.getElementById(inputId);if(inputElement)value.textContent=inputElement.value;});
+                const nameNow=document.getElementById('input-name').value.trim();
+                const deptNow=document.getElementById('input-dept').value.trim();
+                const titleNow=document.getElementById('input-title').value.trim();
+                const codeNow=document.getElementById('input-id').value.trim();
+                const headerNameEl=document.getElementById('headerName');
+                const headerAvatarEl=document.getElementById('headerAvatar');
+                const headerCodeEl=document.getElementById('headerCode');
+                if(headerNameEl)headerNameEl.textContent=nameNow?`GV. ${nameNow}`:'GV.';
+                if(headerAvatarEl)headerAvatarEl.textContent=getInitials(nameNow);
+                if(headerCodeEl)headerCodeEl.textContent=`MGV: ${codeNow||'---'}`;
+                const welcomeNameEl=document.getElementById('welcomeName');
+                const welcomeSubEl=document.getElementById('welcomeSub');
+                if(welcomeNameEl)welcomeNameEl.textContent=nameNow?`Chào mừng, GV. ${nameNow}`:'Chào mừng';
+                if(welcomeSubEl)welcomeSubEl.textContent=`Chức vụ: ${titleNow||'Giảng viên'} | Khoa ${deptNow||'---'}`;
+                setEditMode(false);
+            });
+
+            window.addEventListener('resize',()=>{const sidebar=document.getElementById('sidebar');if(window.innerWidth>992)sidebar.classList.remove('show');});
+            const sidebar=document.getElementById('sidebar');if(window.innerWidth>992)sidebar.classList.remove('show');
+
+            buildAssignedTable();
+
+            // Attendance
+            populateAttendanceSelectors();
+            document.getElementById('attendance-class').addEventListener('change',refreshSessionsForSelectedClass);
+            document.getElementById('attendance-load').addEventListener('click',loadAttendance);
+            document.getElementById('attendance-save').addEventListener('click',saveAttendance);
+
+            // Score input (nhập điểm thành phần)
+            populateScoreClassOptions();
+            document.getElementById('score-load').addEventListener('click',loadScoreTable);
+            document.getElementById('score-save').addEventListener('click',saveScores);
+
+            // Thi đua: toggle chi tiết tiêu chí
+            const btnCriteria=document.getElementById('btn-criteria');
+            const criteriaBox=document.getElementById('criteria-detail');
+            if(btnCriteria&&criteriaBox){
+                btnCriteria.addEventListener('click',()=>{
+                    const hidden=criteriaBox.style.display==='none'||criteriaBox.style.display==='';
+                    criteriaBox.style.display=hidden?'block':'none';
+                    btnCriteria.textContent=hidden?'Ẩn chi tiết tiêu chí':'Xem chi tiết tiêu chí';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Quản Trị Viên</title>
+    <style>
+        /* ===== RESET & CƠ BẢN ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #c3cfe2;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 250px;
+            background-color: #1f2937;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #10b981;
+        }
+
+        .sidebar a {
+            color: #f3f4f6;
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin: 5px 0;
+            display: block;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .sidebar a:hover {
+            background-color: #374151;
+            color: #fff;
+        }
+        
+        .sidebar a.active {
+            background-color: #10b981;
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        /* Main Content */
+        .main {
+            flex: 1;
+            background-color: #111827;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #374151;
+        }
+
+        .header h1 {
+            color: #10b981;
+            font-size: 1.6em;
+        }
+
+        .header span strong {
+            color: #f3f4f6;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: #1f2937;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #facc15;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .card p {
+            color: #d1d5db;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .card strong {
+            color: #10b981;
+            font-weight: 700;
+        }
+
+        .btn {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #059669;
+        }
+        
+        .content-section {
+            display: none;
+            color: #f3f4f6;
+            padding: 20px;
+            background-color: #1f2937;
+            border-radius: 12px;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6b7280;
+            font-size: 0.85em;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <h2>🎓 QTV</h2>
+        <a href="#" class="menu-item active" data-target="dashboard">🏠 Trang chủ</a>
+        <a href="#" class="menu-item" data-target="qlsv">👩‍🎓 Quản lý Sinh viên</a>
+        <a href="#" class="menu-item" data-target="qlgv">👨‍🏫 Quản lý Giảng viên</a>
+        <a href="#" class="menu-item" data-target="qlkhoa">🏫 Quản lý Khoa</a>
+        <a href="#" class="menu-item" data-target="qllop">📚 Quản lý Lớp học</a>
+        <a href="#" class="menu-item" data-target="baocao">📊 Báo cáo & Thống kê</a>
+        <a href="#" class="menu-item" data-target="caidat">⚙️ Cài đặt hệ thống</a>
+        <a href="#" onclick="logout()">🚪 Đăng xuất</a>
+    </aside>
+
+    <main class="main">
+        <div class="header">
+            <h1>Bảng điều khiển Quản Trị Viên</h1>
+            <span>Xin chào, <strong>Admin</strong></span>
+        </div>
+
+        <div id="dashboard" class="content-section active">
+            <div class="card-grid">
+                <div class="card">
+                    <h3>👩‍🎓 Sinh viên</h3>
+                    <p>Tổng số sinh viên: <strong>4500</strong></p>
+                    <p>Đang theo học: <strong>4250</strong></p>
+                    <button class="btn" onclick="showSection(document.querySelector('[data-target=\'qlsv\']'))">Xem chi tiết</button>
+                </div>
+
+                <div class="card">
+                    <h3>👨‍🏫 Giảng viên</h3>
+                    <p>Tổng số giảng viên: <strong>210</strong></p>
+                    <p>Đang công tác: <strong>205</strong></p>
+                    <button class="btn" onclick="showSection(document.querySelector('[data-target=\'qlgv\']'))">Xem chi tiết</button>
+                </div>
+
+                <div class="card">
+                    <h3>🏫 Khoa & Bộ môn</h3>
+                    <p>Số khoa: <strong>8</strong></p>
+                    <p>Bộ môn trực thuộc: <strong>24</strong></p>
+                    <button class="btn" onclick="showSection(document.querySelector('[data-target=\'qlkhoa\']'))">Quản lý</button>
+                </div>
+
+                <div class="card">
+                    <h3>📊 Thống kê</h3>
+                    <p>Tỷ lệ sinh viên tốt nghiệp: <strong>92%</strong></p>
+                    <p>Tỷ lệ giảng viên tiến sĩ: <strong>35%</strong></p>
+                    <button class="btn" onclick="showSection(document.querySelector('[data-target=\'baocao\']'))">Xem báo cáo</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                 <h3>Thông báo Hệ thống</h3>
+                 <p>Hệ thống vừa được cập nhật phiên bản **v2.1** vào ngày 01/11/2025.</p>
+                 <p>Đã thêm tính năng xuất báo cáo theo định dạng Excel cho mục **Kết quả học tập**.</p>
+            </div>
+        </div>
+        
+        <div id="qlsv" class="content-section">
+            <h2>Quản lý Sinh viên</h2>
+            <p>Nội dung quản lý danh sách, hồ sơ sinh viên...</p>
+        </div>
+        
+        <div id="qlgv" class="content-section">
+            <h2>Quản lý Giảng viên</h2>
+            <p>Nội dung quản lý hồ sơ, phân công giảng dạy giảng viên...</p>
+        </div>
+        
+        <div id="qlkhoa" class="content-section">
+            <h2>Quản lý Khoa</h2>
+            <p>Nội dung quản lý danh sách khoa, bộ môn, trưởng khoa...</p>
+        </div>
+        
+        <div id="qllop" class="content-section">
+            <h2>Quản lý Lớp học</h2>
+            <p>Nội dung quản lý danh sách các lớp học, sĩ số...</p>
+        </div>
+        
+        <div id="baocao" class="content-section">
+            <h2>Báo cáo & Thống kê</h2>
+            <p>Nội dung các biểu đồ, báo cáo tổng hợp...</p>
+        </div>
+        
+        <div id="caidat" class="content-section">
+            <h2>Cài đặt hệ thống</h2>
+            <p>Nội dung cấu hình hệ thống, quản lý người dùng Admin...</p>
+        </div>
+
+
+        <div class="footer">
+            © 2025 Hệ thống Quản lý Đại học | Vai trò: Quản trị viên
+        </div>
+    </main>
+
+    <script>
+        // Hàm chuyển đổi giữa các mục nội dung
+        function showSection(menuItem) {
+            // Kiểm tra xem menuItem có phải là thẻ <a> hay không
+            let targetId;
+            if (menuItem.getAttribute('data-target')) {
+                targetId = menuItem.getAttribute('data-target');
+            } else {
+                // Nếu được gọi từ button, tìm target của thẻ <a> tương ứng
+                targetId = menuItem.getAttribute('data-target'); 
+                // Sử dụng hàm querySelector để tìm menu item tương ứng
+                menuItem = document.querySelector(`.menu-item[data-target='${targetId}']`);
+            }
+            
+            if (!targetId) return;
+
+            // Ẩn tất cả các sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Hiển thị section mục tiêu
+            const targetSection = document.getElementById(targetId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // Cập nhật trạng thái active cho menu
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            if (menuItem) {
+                 menuItem.classList.add('active');
+            }
+           
+            // Cuộn lên đầu trang (nếu cần)
+            document.querySelector('.main').scrollTop = 0;
+        }
+
+        // Hàm đăng xuất
+        function logout() {
+            // Chuyển hướng về trang đăng nhập chung
+            window.location.href = "index.html"; 
+        }
+
+        // Thiết lập sự kiện click cho các menu item khi trang tải xong
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showSection(this);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

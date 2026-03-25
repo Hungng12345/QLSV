@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - Cổng Thông tin Quản lý</title>
+    <style>
+        /* CSS Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Body & Layout */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1 {
+            font-family: "Times New Roman", serif;
+            font-size: 32px;
+            color: #2c3e50; 
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        /* Login Container */
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h2 {
+            font-size: 28px;
+            color: #2c3e50;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Form Options (Remember Me & Forgot Password) */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .remember input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .remember label {
+            white-space: nowrap;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        .forgot-password {
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .forgot-password:hover {
+            color: #764ba2;
+        }
+
+        /* Login Button */
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Sign Up Link */
+        .signup-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        .signup-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .signup-link a:hover {
+            color: #764ba2;
+        }
+        
+        /* Message Area for Errors */
+        #message {
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            display: none; 
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            text-align: center;
+        }
+
+        /* Media Queries */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+            .login-header h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Cổng thông tin quản lí sinh viên & giảng viên</h1>
+
+    <div class="login-container">
+        <div class="login-header">
+            <h2>Đăng nhập</h2>
+        </div>
+        
+        <div id="message"></div> 
+        
+        <!-- SỬA LỖI Ở ĐÂY: Thêm onsubmit để gọi hàm JavaScript -->
+        <form id="loginForm" onsubmit="return login(event)">
+            <div class="form-group">
+                <label for="username">Tài khoản</label>
+                <input type="text" id="username" placeholder="Nhập mã số của bạn" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật khẩu</label>
+                <input type="password" id="password" placeholder="Nhập mật khẩu" required>
+            </div>
+
+            <div class="form-options">
+                <div class="remember">
+                    <input type="checkbox" id="remember">
+                    <label for="remember">Ghi nhớ đăng nhập</label>
+                </div>
+                <a href="#" class="forgot-password">Quên mật khẩu?</a>
+            </div>
+
+            <button type="submit" class="btn-login">Đăng nhập</button>
+        </form>
+
+    </div>
+
+<script>
+    function login(event) {
+        // Ngăn form submit mặc định và tải lại trang
+        event.preventDefault();
+
+        // Lấy dữ liệu và chuyển thành chữ hoa để so sánh mã 
+        const username = document.getElementById('username').value.trim().toUpperCase(); 
+        const password = document.getElementById('password').value.trim();
+        const messageDiv = document.getElementById('message');
+
+        messageDiv.style.display = 'none';
+
+        let targetPage = '';
+        let valid = false;
+        
+        // --- KIỂM TRA QUẢN TRỊ VIÊN (ADMIN) ---
+        if (username === 'ADMIN01') {
+            if (password === 'ADMIN123') { // LƯU Ý: Đã chuyển mật khẩu Admin thành chữ hoa để nhất quán.
+                valid = true;
+                targetPage = 'admin.html'; 
+            }
+        } 
+        
+        // --- KIỂM TRA GIẢNG VIÊN (GV) ---
+        else if (username.startsWith('GV')) {
+            if (username === 'GV1001' && password === '654321') { 
+                valid = true;
+                targetPage = 'giangvien.html'; 
+            }
+        } 
+        
+        // --- KIỂM TRA SINH VIÊN (SV) ---
+        else if (!isNaN(username) && username.length >= 7) { 
+            if (username === '20230001' && password === '123456') { 
+                valid = true;
+                targetPage = 'sinhvien.html'; 
+            }
+        }
+        
+        // --- XỬ LÝ KẾT QUẢ CUỐI CÙNG ---
+        if (valid) {
+            window.location.href = targetPage;
+        } else {
+            messageDiv.textContent = 'Đăng nhập thất bại. Vui lòng kiểm tra lại Mã số và Mật khẩu.';
+            messageDiv.style.display = 'block';
+        }
+
+        return false; // Ngăn chặn sự kiện submit mặc định của form
+    }
+</script>
+</body>
+</html>
